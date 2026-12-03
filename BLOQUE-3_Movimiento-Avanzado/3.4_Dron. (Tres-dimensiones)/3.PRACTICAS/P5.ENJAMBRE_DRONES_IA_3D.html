@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P5 • Enjambre de 22.580 Drones con IA y GPS RTK (Babylon.js)</title>
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #030712;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #f8fafc;
+    }
+    #renderCanvas { width: 100%; height: 100%; display: block; outline: none; }
+
+    /* PANEL HUD DERECHO */
+    .hud-panel {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 370px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .hud-badge {
+      display: inline-block;
+      align-self: flex-start;
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .hud-title { font-size: 1.2rem; font-weight: 800; line-height: 1.25; color: #fff; }
+    .hud-sub { font-size: 0.84rem; color: #94a3b8; line-height: 1.45; }
+
+    .section-lbl {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+    .ctrl-btn:hover { background: rgba(56, 189, 248, 0.18); border-color: #38bdf8; }
+    .ctrl-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+
+    .rtk-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid;
+      transition: all 0.2s ease;
+    }
+    .rtk-on {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #34d399;
+      color: #6ee7b7;
+    }
+    .rtk-off {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: #f87171;
+      color: #fca5a5;
+    }
+
+    .telemetry {
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+    .tel-item b { display: block; font-size: 0.96rem; color: #38bdf8; margin-top: 1px; }
+
+    .footer-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .link-btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(255,255,255,0.07);
+      color: #f1f5f9;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .link-btn:hover { background: rgba(255,255,255,0.14); }
+
+    @media (max-width: 720px) {
+      .hud-panel { width: calc(100% - 24px); left: 12px; right: 12px; top: auto; bottom: 12px; max-height: 48vh; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="renderCanvas"></canvas>
+
+  <aside class="hud-panel">
+    <span class="hud-badge">🤖 Robótica 3.4 · Babylon.js + IA</span>
+    <h1 class="hud-title">Enjambre de hasta 22.580 Drones</h1>
+    <p class="hud-sub">Un único ordenador calcula rutas 3D anticolisión en tiempo real y corrige la posición de cada dron mediante antena <strong>GPS RTK</strong>.</p>
+
+    <div>
+      <div class="section-lbl">1. Cantidad de Drones en Vuelo</div>
+      <div class="btn-grid">
+        <button class="ctrl-btn" onclick="setDroneCount(500, this)">500 Drones</button>
+        <button class="ctrl-btn" onclick="setDroneCount(3000, this)">3.000 Drones</button>
+        <button class="ctrl-btn" onclick="setDroneCount(10000, this)">10.000 Drones</button>
+        <button class="ctrl-btn active" onclick="setDroneCount(22580, this)">22.580 (Récord)</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-lbl">2. Figura 3D del Espectáculo</div>
+      <div class="btn-grid">
+        <button class="ctrl-btn active" id="fig-planet" onclick="setShape('planet', this)">🪐 Planeta</button>
+        <button class="ctrl-btn" id="fig-dna" onclick="setShape('dna', this)">🧬 Hélice 3D</button>
+        <button class="ctrl-btn" id="fig-heart" onclick="setShape('heart', this)">❤️ Corazón</button>
+        <button class="ctrl-btn" id="fig-rocket" onclick="setShape('rocket', this)">🚀 Cohete</button>
+        <button class="ctrl-btn" id="fig-text" onclick="setShape('text', this)">✨ IA 2026</button>
+        <button class="ctrl-btn" id="btnAutoShow" onclick="toggleAutoShow()">▶️ Auto Show</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-lbl">3. Experimento de Precisión (GPS vs RTK)</div>
+      <button id="btnRtk" class="rtk-btn rtk-on" onclick="toggleRTK()">🟢 GPS RTK ACTIVO (Precisión ±2 cm)</button>
+    </div>
+
+    <div class="telemetry">
+      <div class="tel-item">Drones activos<b id="telCount">22.580</b></div>
+      <div class="tel-item">Error GPS<b id="telErr" style="color:#34d399;">±2 cm (RTK)</b></div>
+      <div class="tel-item">Anticolisión IA<b style="color:#34d399;">0 Choques</b></div>
+      <div class="tel-item">Controladores<b>1 Ordenador</b></div>
+    </div>
+
+    <div class="footer-links">
+      <a class="link-btn" href="https://youtube.com/shorts/KR1EvMLXS7o" target="_blank">🎬 Ver Vídeo Real ↗</a>
+      <a class="link-btn" href="../MAPA_CLASE_3.4_DRON.html">◀ Volver al Mapa</a>
+    </div>
+  </aside>
+
+  <script>
+    const MAX_DRONES = 22580;
+    let activeCount = 22580;
+    let currentShape = 'planet';
+    let rtkEnabled = true;
+    let autoShow = false;
+    let autoTimer = null;
+
+    const canvas = document.getElementById('renderCanvas');
+    const engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true });
+    const scene = new BABYLON.Scene(engine);
+    scene.clearColor = new BABYLON.Color4(0.015, 0.025, 0.06, 1);
+
+    const camera = new BABYLON.ArcRotateCamera("cam", -Math.PI / 2, Math.PI / 2.35, 92, new BABYLON.Vector3(0, 22, 0), scene);
+    camera.attachControl(canvas, true);
+    camera.lowerRadiusLimit = 28;
+    camera.upperRadiusLimit = 170;
+    camera.wheelPrecision = 8;
+
+    // Suelo nocturno y antena RTK en tierra
+    const ground = BABYLON.MeshBuilder.CreateGround("ground", { width: 220, height: 220 }, scene);
+    const gMat = new BABYLON.StandardMaterial("gMat", scene);
+    gMat.diffuseColor = new BABYLON.Color3(0.03, 0.05, 0.1);
+    gMat.specularColor = new BABYLON.Color3(0, 0, 0);
+    gMat.wireframe = true;
+    gMat.alpha = 0.25;
+    ground.material = gMat;
+
+    const rtkBase = BABYLON.MeshBuilder.CreateCylinder("rtkBase", { height: 4, diameterTop: 0.4, diameterBottom: 1.2 }, scene);
+    rtkBase.position = new BABYLON.Vector3(0, 2, -32);
+    const rtkMat = new BABYLON.StandardMaterial("rtkMat", scene);
+    rtkMat.emissiveColor = new BABYLON.Color3(0.1, 0.9, 0.5);
+    rtkBase.material = rtkMat;
+
+    // Arrays de estado independiente por cada uno de los 22.580 drones
+    const curX = new Float32Array(MAX_DRONES);
+    const curY = new Float32Array(MAX_DRONES);
+    const curZ = new Float32Array(MAX_DRONES);
+    const tgtX = new Float32Array(MAX_DRONES);
+    const tgtY = new Float32Array(MAX_DRONES);
+    const tgtZ = new Float32Array(MAX_DRONES);
+    const colR = new Float32Array(MAX_DRONES);
+    const colG = new Float32Array(MAX_DRONES);
+    const colB = new Float32Array(MAX_DRONES);
+    const errX = new Float32Array(MAX_DRONES);
+    const errY = new Float32Array(MAX_DRONES);
+    const errZ = new Float32Array(MAX_DRONES);
+    const phase = new Float32Array(MAX_DRONES);
+
+    for (let i = 0; i < MAX_DRONES; i++) {
+      curX[i] = (Math.random() - 0.5) * 90;
+      curY[i] = 1 + Math.random() * 5;
+      curZ[i] = (Math.random() - 0.5) * 90;
+      errX[i] = (Math.random() - 0.5) * 7.5;
+      errY[i] = (Math.random() - 0.5) * 5.0;
+      errZ[i] = (Math.random() - 0.5) * 7.5;
+      phase[i] = Math.random() * Math.PI * 2;
+    }
+
+    // Generar puntos de texto "IA 2026" en un canvas 2D oculto
+    function sampleTextPoints() {
+      const c = document.createElement('canvas');
+      c.width = 420; c.height = 140;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 88px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('IA 2026', 210, 72);
+      const data = ctx.getImageData(0, 0, c.width, c.height).data;
+      const pts = [];
+      for (let y = 0; y < c.height; y += 2) {
+        for (let x = 0; x < c.width; x += 2) {
+          if (data[(y * c.width + x) * 4] > 128) {
+            pts.push([(x - 210) * 0.24, (140 - y) * 0.24 + 8]);
+          }
+        }
+      }
+      return pts;
+    }
+    const textPts = sampleTextPoints();
+
+    function computeTargets(shape) {
+      for (let i = 0; i < MAX_DRONES; i++) {
+        const u = i / MAX_DRONES;
+        if (shape === 'planet') {
+          if (i < MAX_DRONES * 0.65) {
+            // Esfera del planeta
+            const idx = i / (MAX_DRONES * 0.65);
+            const phi = Math.acos(1 - 2 * idx);
+            const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+            const r = 17;
+            tgtX[i] = r * Math.sin(phi) * Math.cos(theta);
+            tgtY[i] = 24 + r * Math.cos(phi);
+            tgtZ[i] = r * Math.sin(phi) * Math.sin(theta);
+            const isLand = Math.sin(phi * 4 + theta * 2) > 0.25;
+            colR[i] = isLand ? 0.2 : 0.15;
+            colG[i] = isLand ? 0.92 : 0.65;
+            colB[i] = isLand ? 0.55 : 1.0;
+          } else {
+            // Anillo orbital
+            const a = u * Math.PI * 120;
+            const rr = 24 + (i % 100) * 0.11;
+            const rx = rr * Math.cos(a);
+            const rz = rr * Math.sin(a);
+            tgtX[i] = rx;
+            tgtY[i] = 24 + rz * 0.35;
+            tgtZ[i] = rz * 0.92;
+            colR[i] = 1.0; colG[i] = 0.78; colB[i] = 0.22;
+          }
+        } else if (shape === 'dna') {
+          const strand = i % 2;
+          const t = u * Math.PI * 8;
+          const y = 4 + u * 44;
+          const rad = 13;
+          const ang = t + (strand === 1 ? Math.PI : 0);
+          if (i % 15 === 0) {
+            // Peldaños puente entre hélices
+            const f = ((i / 15) % 10) / 10 - 0.5;
+            tgtX[i] = Math.cos(t) * rad * 2 * f;
+            tgtY[i] = y;
+            tgtZ[i] = Math.sin(t) * rad * 2 * f;
+            colR[i] = 0.95; colG[i] = 0.95; colB[i] = 1.0;
+          } else {
+            tgtX[i] = Math.cos(ang) * rad + (Math.random() - 0.5) * 1.4;
+            tgtY[i] = y;
+            tgtZ[i] = Math.sin(ang) * rad + (Math.random() - 0.5) * 1.4;
+            colR[i] = strand === 0 ? 0.15 : 0.75;
+            colG[i] = strand === 0 ? 0.85 : 0.35;
+            colB[i] = 1.0;
+          }
+        } else if (shape === 'heart') {
+          const t = u * Math.PI * 2 * 37;
+          const s = 1.15 * (0.7 + 0.3 * Math.sin(i * 0.13));
+          const x = 16 * Math.pow(Math.sin(t), 3);
+          const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+          tgtX[i] = x * s;
+          tgtY[i] = 26 + y * s;
+          tgtZ[i] = Math.cos(i * 0.7) * 5.5;
+          colR[i] = 1.0;
+          colG[i] = 0.18 + 0.3 * (i % 5) / 5;
+          colB[i] = 0.32;
+        } else if (shape === 'rocket') {
+          if (i < MAX_DRONES * 0.55) {
+            // Fuselaje
+            const h = (i / (MAX_DRONES * 0.55));
+            const y = 14 + h * 30;
+            const rad = h > 0.7 ? (1 - (h - 0.7) / 0.3) * 5.5 : 5.5;
+            const a = i * 2.399;
+            tgtX[i] = Math.cos(a) * rad;
+            tgtY[i] = y;
+            tgtZ[i] = Math.sin(a) * rad;
+            colR[i] = h > 0.7 ? 1.0 : 0.9;
+            colG[i] = h > 0.7 ? 0.25 : 0.94;
+            colB[i] = h > 0.7 ? 0.25 : 1.0;
+          } else if (i < MAX_DRONES * 0.75) {
+            // Aletas
+            const fin = i % 3;
+            const a = fin * (Math.PI * 2 / 3);
+            const r = 5.5 + (i % 50) * 0.14;
+            tgtX[i] = Math.cos(a) * r;
+            tgtY[i] = 14 + ((i % 30) / 30) * 9;
+            tgtZ[i] = Math.sin(a) * r;
+            colR[i] = 0.2; colG[i] = 0.75; colB[i] = 1.0;
+          } else {
+            // Llama propulsora
+            const f = (i % 100) / 100;
+            const a = i * 1.7;
+            const r = (1 - f) * 4.5 * Math.random();
+            tgtX[i] = Math.cos(a) * r;
+            tgtY[i] = 14 - f * 12;
+            tgtZ[i] = Math.sin(a) * r;
+            colR[i] = 1.0; colG[i] = 0.45 + f * 0.5; colB[i] = 0.08;
+          }
+        } else if (shape === 'text') {
+          const pt = textPts[i % textPts.length];
+          tgtX[i] = pt[0];
+          tgtY[i] = pt[1];
+          tgtZ[i] = ((i % 7) - 3) * 0.9;
+          colR[i] = 0.25; colG[i] = 0.88; colB[i] = 1.0;
+        }
+      }
+    }
+
+    // PointsCloudSystem de Babylon.js para 22.580 puntos fluidos
+    const pcs = new BABYLON.PointsCloudSystem("dronesPCS", 3, scene);
+    pcs.addPoints(MAX_DRONES, (particle, i) => {
+      particle.position = new BABYLON.Vector3(curX[i], curY[i], curZ[i]);
+      particle.color = new BABYLON.Color4(0.3, 0.8, 1.0, 1.0);
+    });
+    pcs.buildMeshAsync().then((mesh) => {
+      if (mesh && mesh.material) {
+        mesh.material.pointSize = 3.2;
+      }
+    });
+
+    computeTargets('planet');
+
+    let timeAcc = 0;
+    pcs.updateParticle = (p) => {
+      const i = p.idx;
+      if (i >= activeCount) {
+        p.position.set(0, -100, 0);
+        return;
+      }
+      const jitter = rtkEnabled ? 0.04 : 1.0;
+      const tx = tgtX[i] + errX[i] * jitter + Math.sin(timeAcc * 2.2 + phase[i]) * 0.14;
+      const ty = tgtY[i] + errY[i] * jitter + Math.cos(timeAcc * 1.9 + phase[i]) * 0.16;
+      const tz = tgtZ[i] + errZ[i] * jitter + Math.sin(timeAcc * 1.7 + phase[i]) * 0.14;
+
+      curX[i] += (tx - curX[i]) * 0.055;
+      curY[i] += (ty - curY[i]) * 0.055;
+      curZ[i] += (tz - curZ[i]) * 0.055;
+
+      p.position.set(curX[i], curY[i], curZ[i]);
+      p.color.set(colR[i], colG[i], colB[i], 1.0);
+    };
+
+    scene.registerBeforeRender(() => {
+      timeAcc += engine.getDeltaTime() * 0.001;
+      camera.alpha += 0.0018;
+      pcs.setParticles();
+    });
+
+    engine.runRenderLoop(() => scene.render());
+    window.addEventListener('resize', () => engine.resize());
+
+    // Controles UI
+    window.setDroneCount = function(n, btn) {
+      activeCount = n;
+      document.getElementById('telCount').textContent = n.toLocaleString('es-ES');
+      btn.parentElement.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    };
+
+    window.setShape = function(shape, btn) {
+      currentShape = shape;
+      computeTargets(shape);
+      ['fig-planet','fig-dna','fig-heart','fig-rocket','fig-text'].forEach(id => {
+        document.getElementById(id).classList.remove('active');
+      });
+      if (btn) btn.classList.add('active');
+    };
+
+    window.toggleRTK = function() {
+      rtkEnabled = !rtkEnabled;
+      const b = document.getElementById('btnRtk');
+      const tel = document.getElementById('telErr');
+      if (rtkEnabled) {
+        b.className = 'rtk-btn rtk-on';
+        b.textContent = '🟢 GPS RTK ACTIVO (Precisión ±2 cm)';
+        tel.textContent = '±2 cm (RTK)';
+        tel.style.color = '#34d399';
+        rtkMat.emissiveColor = new BABYLON.Color3(0.1, 0.9, 0.5);
+      } else {
+        b.className = 'rtk-btn rtk-off';
+        b.textContent = '🔴 GPS NORMAL SIN RTK (Error ±3 m)';
+        tel.textContent = '±3 metros';
+        tel.style.color = '#f87171';
+        rtkMat.emissiveColor = new BABYLON.Color3(0.9, 0.2, 0.2);
+      }
+    };
+
+    const SHAPES = ['planet', 'dna', 'heart', 'rocket', 'text'];
+    window.toggleAutoShow = function() {
+      autoShow = !autoShow;
+      const b = document.getElementById('btnAutoShow');
+      if (autoShow) {
+        b.classList.add('active');
+        b.textContent = '⏸️ Pausar Show';
+        let idx = SHAPES.indexOf(currentShape);
+        autoTimer = setInterval(() => {
+          idx = (idx + 1) % SHAPES.length;
+          const sh = SHAPES[idx];
+          setShape(sh, document.getElementById('fig-' + sh));
+        }, 6500);
+      } else {
+        b.classList.remove('active');
+        b.textContent = '▶️ Auto Show';
+        clearInterval(autoTimer);
+      }
+    };
+  </script>
+</body>
+</html>
