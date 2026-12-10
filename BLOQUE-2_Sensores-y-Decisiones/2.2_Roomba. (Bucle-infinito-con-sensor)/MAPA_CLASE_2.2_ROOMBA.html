@@ -270,6 +270,41 @@
             margin-right: 6px;
         }
     </style>
+<!-- antigravity-dl-css -->
+<style>
+.antigravity-dl-row {
+    display: flex;
+    gap: 8px;
+    margin: -6px 0 8px 0;
+    padding: 0 4px;
+    flex-wrap: wrap;
+}
+.ag-dl-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.15s, filter 0.15s;
+}
+.ag-dl-btn:hover { transform: translateY(-1px); filter: brightness(1.12); }
+.ag-dl-html {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+}
+.ag-dl-pdf {
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.40);
+    color: #7dd3fc;
+    flex: 0 0 auto;
+}
+</style>
 </head>
 <body>
 
@@ -370,6 +405,15 @@
             </div>
             <span class="file-arrow" style="color: var(--emerald);">↗</span>
         </a>
+        <!-- antigravity-dl -->
+        <div class="antigravity-dl-row">
+            <a href="3.PRACTICAS/P2.EJEMPLO-REAL.html" download="P2.EJEMPLO-REAL.html" class="ag-dl-btn ag-dl-html" title="Descargar P2.EJEMPLO-REAL.html para modificarlo con Antigravity">
+                ⬇️ Descargar P2.EJEMPLO-REAL.html para Antigravity
+            </a>
+            <a href="../../GUIA_MODIFICAR_ROBOTS_CON_ANTIGRAVITY.pdf" target="_blank" class="ag-dl-btn ag-dl-pdf" title="Cómo bajarlo y modificarlo en Antigravity">
+                📄 Guía PDF
+            </a>
+        </div>
     
                 </div>
             </div>
@@ -393,6 +437,15 @@
             </div>
             <span class="file-arrow" style="color: var(--amber);">↗</span>
         </a>
+        <!-- antigravity-dl -->
+        <div class="antigravity-dl-row">
+            <a href="3.PRACTICAS/P3.BLOQUES.html" download="P3.BLOQUES.html" class="ag-dl-btn ag-dl-html" title="Descargar P3.BLOQUES.html para modificarlo con Antigravity">
+                ⬇️ Descargar P3.BLOQUES.html para Antigravity
+            </a>
+            <a href="../../GUIA_MODIFICAR_ROBOTS_CON_ANTIGRAVITY.pdf" target="_blank" class="ag-dl-btn ag-dl-pdf" title="Cómo bajarlo y modificarlo en Antigravity">
+                📄 Guía PDF
+            </a>
+        </div>
     
         <a href="3.PRACTICAS/P4.JUEGO.html" target="_blank" class="file-card">
             <div class="file-left">
