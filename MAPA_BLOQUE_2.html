@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bloque 2 · Sensores y Decisiones · Curso de Robótica</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(circle at top, #1e293b 0%, #0b1120 76%); color: #f8fafc; min-height: 100vh; padding: 28px 18px 52px; }
+    .container { max-width: 980px; margin: 0 auto; }
+    .nav-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .back-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #bae6fd; background: rgba(2,132,199,0.2); border: 1px solid rgba(56,189,248,0.5); padding: 10px 16px; border-radius: 12px; font-weight: 800; font-size: 0.92rem; }
+    .order-pill { font-size: 0.8rem; font-weight: 800; color: #fde68a; background: rgba(250,204,21,0.12); border: 1px solid rgba(250,204,21,0.4); padding: 7px 13px; border-radius: 999px; }
+    .hero { background: rgba(15,23,42,0.9); border: 2px solid #38bdf8; border-radius: 22px; padding: 24px 26px; margin-bottom: 20px; }
+    .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .block-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 900; background: #38bdf8; color: #0b1120; }
+    .progress-txt { font-size: 0.88rem; font-weight: 800; color: #e2e8f0; }
+    .hero h1 { font-size: clamp(1.55rem, 3vw, 2.15rem); margin-bottom: 8px; }
+    .hero p { color: #cbd5e1; font-size: 0.98rem; line-height: 1.5; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: rgba(30,41,59,0.95); border-radius: 18px; padding: 20px; border: 2px solid rgba(148,163,184,0.3); display: flex; flex-direction: column; gap: 10px; }
+    .card:not([data-lock-id]) { border-color: #38bdf8; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .class-badge { font-size: 0.74rem; font-weight: 900; padding: 3px 10px; border-radius: 999px; background: rgba(15,23,42,0.8); color: #f8fafc; border: 1px solid rgba(255,255,255,0.2); }
+    .pill-open { font-size: 0.74rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid rgba(74,222,128,0.45); }
+    .pill-lock { font-size: 0.74rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.35); }
+    .card h2 { font-size: 1.18rem; color: #fff; line-height: 1.3; }
+    .card p { font-size: 0.94rem; color: #cbd5e1; line-height: 1.5; }
+    .card-note { font-size: 0.8rem !important; color: #94a3b8 !important; font-weight: 700; }
+    .btn-group { margin-top: auto; padding-top: 6px; }
+    .btn-primary { display: block; text-align: center; text-decoration: none; padding: 13px 16px; border-radius: 12px; font-weight: 900; font-size: 0.96rem; color: #fff; background: linear-gradient(135deg,#0284c7,#1d4ed8); border: 1px solid #7dd3fc; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav-row">
+      <a class="back-link" href="MAPA_CURSO_ROBOTICA.html?v=20261227">⬅ Volver al Mapa Radial de Robótica</a>
+      <span class="order-pill">⬆️ De abajo (2.1) hacia arriba (2.5)</span>
+    </div>
+    <div class="hero">
+      <div class="hero-top"><span class="block-badge">BLOQUE 2</span><span class="progress-txt">4/5 clases abiertas</span></div>
+      <h1>📡 Sensores y Decisiones</h1>
+      <p>Tracción diferencial, bucles con sensor, condiciones IF/ELSE, color y variables simples.</p>
+    </div>
+    <div class="grid">
+      <article class="card" data-lock-id="rob_2_5" data-lock-code="642">
+        <div class="card-top"><span class="class-badge">CLASE 2.5</span><span class="pill-lock">🔒 Pendiente · Candado</span></div>
+        <h2>2.5 · Cámara de seguridad</h2>
+        <p>Variable simple, barrido de vigilancia y detección de intrusos.</p>
+        <p class="card-note">Pendiente · Candado</p>
+        <div class="btn-group"><a class="btn-primary" href="BLOQUE-2_Sensores-y-Decisiones/2.5_Camara-seguridad.%20%28Variable-simple%29/MAPA_CLASE_2.5_CAMARA_SEGURIDAD.html?v=20261227" target="_blank" rel="noopener">🚀 Abrir mapa de la clase 2.5 ↗</a></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="class-badge">CLASE 2.4</span><span class="pill-open">🔓 Abierta</span></div>
+        <h2>2.4 · Ozobot</h2>
+        <p>El color como lenguaje de programación en seguimiento de líneas.</p>
+        <p class="card-note">Impartida · Clase 18 (01/12/2026)</p>
+        <div class="btn-group"><a class="btn-primary" href="BLOQUE-2_Sensores-y-Decisiones/2.4_Ozobot.%20%28El-color-como-lenguaje%29/MAPA_CLASE_2.4_OZOBOT.html?v=20261227" target="_blank" rel="noopener">🚀 Abrir mapa de la clase 2.4 ↗</a></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="class-badge">CLASE 2.3</span><span class="pill-open">🔓 Abierta</span></div>
+        <h2>2.3 · Aparcamiento inteligente</h2>
+        <p>Condición IF / ELSE con sensor de plaza libre u ocupada y señalización LED.</p>
+        <p class="card-note">Impartida · Clase 18 (01/12/2026)</p>
+        <div class="btn-group"><a class="btn-primary" href="BLOQUE-2_Sensores-y-Decisiones/2.3_Aparcamiento.%20%28Condicion-IF-ELSE%29/MAPA_CLASE_2.3_APARCAMIENTO.html?v=20261227" target="_blank" rel="noopener">🚀 Abrir mapa de la clase 2.3 ↗</a></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="class-badge">CLASE 2.2</span><span class="pill-open">🔓 Abierta</span></div>
+        <h2>2.2 · Roomba</h2>
+        <p>Bucle infinito con sensor de choque y evasión autónoma de obstáculos.</p>
+        <p class="card-note">Impartida · Clase 14 (17/11/2026)</p>
+        <div class="btn-group"><a class="btn-primary" href="BLOQUE-2_Sensores-y-Decisiones/2.2_Roomba.%20%28Bucle-infinito-con-sensor%29/MAPA_CLASE_2.2_ROOMBA.html?v=20261227" target="_blank" rel="noopener">🚀 Abrir mapa de la clase 2.2 ↗</a></div>
+      </article>
+      <article class="card">
+        <div class="card-top"><span class="class-badge">CLASE 2.1</span><span class="pill-open">🔓 Abierta</span></div>
+        <h2>2.1 · Silla de ruedas eléctrica</h2>
+        <p>Tracción diferencial con dos motores y control suave de dirección.</p>
+        <p class="card-note">Impartida · Clase 14 (17/11/2026)</p>
+        <div class="btn-group"><a class="btn-primary" href="BLOQUE-2_Sensores-y-Decisiones/2.1_Silla-Ruedas-Electrica.%20%28Traccion-diferencial%29/MAPA_CLASE_2.1_SILLA_RUEDAS.html?v=20261227" target="_blank" rel="noopener">🚀 Abrir mapa de la clase 2.1 ↗</a></div>
+      </article>
+    </div>
+  </div>
+  <script src="rob_locks.js?v=20261227"></script>
+</body>
+</html>

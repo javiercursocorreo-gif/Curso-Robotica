@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curso de Robótica · Mapa Radial Principal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0b1120 76%);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 28px 18px 46px;
+    }
+    .container { max-width: 1060px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 20px; }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+    .header h1 { font-size: clamp(1.7rem, 3.2vw, 2.35rem); margin-bottom: 6px; }
+    .header p { color: #cbd5e1; font-size: 0.98rem; max-width: 680px; margin: 0 auto; line-height: 1.5; }
+
+    .radial-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 440px;
+      max-height: 640px;
+      border-radius: 26px;
+      background: radial-gradient(circle at center, rgba(30, 58, 138, 0.34) 0%, rgba(15, 23, 42, 0.72) 56%, rgba(11, 17, 32, 0.96) 100%);
+      border: 1.5px solid rgba(96, 165, 250, 0.32);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    .radial-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .radial-ring { fill: none; stroke: rgba(148, 163, 184, 0.2); stroke-width: 1.5; stroke-dasharray: 7 7; }
+    .hub-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: clamp(128px, 19%, 196px);
+      aspect-ratio: 1 / 1;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #1e3a8a, #0f172a);
+      border: 3px solid #60a5fa;
+      box-shadow: 0 0 46px rgba(59, 130, 246, 0.45), inset 0 0 22px rgba(56, 189, 248, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      z-index: 3;
+    }
+    .hub-emoji { font-size: clamp(1.5rem, 3.2vw, 2.3rem); line-height: 1; margin-bottom: 4px; }
+    .hub-center h2 { font-size: clamp(0.82rem, 1.45vw, 1.12rem); font-weight: 900; color: #fff; line-height: 1.15; }
+    .hub-center span { font-size: clamp(0.64rem, 1.05vw, 0.78rem); color: #bae6fd; margin-top: 5px; font-weight: 700; }
+
+    .rad-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: clamp(150px, 24%, 236px);
+      background: rgba(30, 41, 59, 0.96);
+      border-radius: 18px;
+      padding: clamp(9px, 1.3vw, 15px) clamp(10px, 1.5vw, 16px);
+      border: 2px solid var(--accent, #60a5fa);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      z-index: 4;
+    }
+    .rad-node:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 20px var(--glow, rgba(96, 165, 250, 0.42));
+    }
+    .node-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .node-num {
+      font-size: clamp(0.6rem, 0.92vw, 0.72rem);
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent, #3b82f6);
+      color: #0b1120;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .node-status { font-size: clamp(0.64rem, 0.98vw, 0.76rem); font-weight: 800; color: #e2e8f0; white-space: nowrap; }
+    .node-title { font-size: clamp(0.76rem, 1.28vw, 1.02rem); font-weight: 800; color: #fff; line-height: 1.22; margin-bottom: 5px; }
+    .node-meta { font-size: clamp(0.62rem, 0.92vw, 0.74rem); color: #94a3b8; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .local-tag {
+      font-size: clamp(0.54rem, 0.8vw, 0.66rem);
+      color: #fdba74;
+      background: rgba(249, 115, 22, 0.16);
+      border: 1px solid rgba(249, 115, 22, 0.4);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .bar-bg { height: 5px; background: rgba(148, 163, 184, 0.24); border-radius: 999px; overflow: hidden; margin-top: 7px; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--accent, #3b82f6); }
+
+    .extras { margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .extra-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+    .extra-btn:hover { filter: brightness(1.15); }
+    .foot-note { margin-top: 18px; text-align: center; color: #94a3b8; font-size: 0.86rem; line-height: 1.5; }
+
+    @media (max-width: 520px) {
+      .radial-stage { aspect-ratio: auto; max-height: none; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+      .radial-svg { display: none; }
+      .hub-center { position: static; transform: none; width: 100%; aspect-ratio: auto; border-radius: 16px; }
+      .rad-node { position: static; transform: none; width: 100%; }
+      .rad-node:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">CURSO ROBÓTICA · 6 BLOQUES</div>
+      <h1>🤖 Curso de Robótica</h1>
+      <p>Acceso único desde Classroom. Pulsa cualquier bloque del mapa radial para abrir sus clases (ordenadas <strong>de abajo hacia arriba</strong>).</p>
+    </div>
+
+    <div class="radial-stage">
+      <svg class="radial-svg" viewBox="0 0 1000 625" preserveAspectRatio="none">
+        <ellipse class="radial-ring" cx="500" cy="312.5" rx="345" ry="215"></ellipse>
+        <g id="radialLines"></g>
+      </svg>
+      <div class="hub-center">
+        <div class="hub-emoji">🤖</div>
+        <h2>Curso de Robótica</h2>
+        <span>9/33 abiertas</span>
+      </div>
+      <div id="radialNodes"></div>
+    </div>
+
+    <div class="extras">
+      <a class="extra-btn" href="https://javiercursocorreo-gif.github.io/Curso-Robotica-IA-Comun/0.PRESENTACION_PARA_LA_PRIMERA_CLASE/MAPA_CLASE_INAUGURAL.html" target="_blank" rel="noopener">🎬 Presentación inaugural ↗</a>
+      <a class="extra-btn" href="https://javiercursocorreo-gif.github.io/Curso-Robotica-IA-Comun/1.GOOGLE_CLASSROOM/Guia_de_Classroom.pdf" target="_blank" rel="noopener">📘 Manual de Classroom (PDF) ↗</a>
+      <a class="extra-btn" href="GUIA_MODIFICAR_ROBOTS_CON_ANTIGRAVITY.pdf?v=20261227" target="_blank" rel="noopener">📄 Guía: Modificar Robots con Antigravity (PDF) ↗</a>
+    </div>
+
+    <div class="foot-note">
+      🔓 Las clases ya impartidas están abiertas sin clave. 🔒 Las próximas se abren con el código de 3 números que indica el profesor en clase.<br>
+      <span style="opacity:0.78;">Bloques 5 y 6 marcados como <strong>Aula local</strong> para mantener el servidor online ligero (&lt; 1 GB).</span>
+    </div>
+  </div>
+
+  <script>
+    const blocks = [
+      { id: 1, title: 'Un Motor', emoji: '⚙️', color: '#4ade80', glow: 'rgba(74,222,128,0.42)', href: 'MAPA_BLOQUE_1.html?v=20261227', opened: 4, total: 4, pct: 100, localOnly: false, rx: 18, ry: 74 },
+      { id: 2, title: 'Sensores y Decisiones', emoji: '📡', color: '#38bdf8', glow: 'rgba(56,189,248,0.42)', href: 'MAPA_BLOQUE_2.html?v=20261227', opened: 4, total: 5, pct: 80, localOnly: false, rx: 18, ry: 26 },
+      { id: 3, title: 'Movimiento Avanzado', emoji: '✈️', color: '#a78bfa', glow: 'rgba(167,139,250,0.42)', href: 'MAPA_BLOQUE_3.html?v=20261227', opened: 1, total: 5, pct: 20, localOnly: false, rx: 50, ry: 14 },
+      { id: 4, title: 'Brazo Robótico', emoji: '🦾', color: '#fbbf24', glow: 'rgba(251,191,36,0.42)', href: 'MAPA_BLOQUE_4.html?v=20261227', opened: 0, total: 6, pct: 0, localOnly: false, rx: 82, ry: 26 },
+      { id: 5, title: 'Androides', emoji: '🤖', color: '#fb7185', glow: 'rgba(251,113,133,0.42)', href: 'MAPA_BLOQUE_5.html?v=20261227', opened: 0, total: 6, pct: 0, localOnly: true, rx: 82, ry: 74 },
+      { id: 6, title: 'Naves Espaciales', emoji: '🚀', color: '#22d3ee', glow: 'rgba(34,211,238,0.42)', href: 'MAPA_BLOQUE_6.html?v=20261227', opened: 0, total: 7, pct: 0, localOnly: true, rx: 50, ry: 86 }
+    ];
+
+    const linesEl = document.getElementById('radialLines');
+    const nodesEl = document.getElementById('radialNodes');
+
+    blocks.forEach(b => {
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', '500');
+      line.setAttribute('y1', '312.5');
+      line.setAttribute('x2', String((b.rx / 100) * 1000));
+      line.setAttribute('y2', String((b.ry / 100) * 625));
+      line.setAttribute('stroke', b.color);
+      line.setAttribute('stroke-width', '3');
+      line.setAttribute('stroke-opacity', '0.62');
+      linesEl.appendChild(line);
+
+      const a = document.createElement('a');
+      a.className = 'rad-node';
+      a.href = b.href;
+      a.style.left = b.rx + '%';
+      a.style.top = b.ry + '%';
+      a.style.setProperty('--accent', b.color);
+      a.style.setProperty('--glow', b.glow);
+      a.innerHTML = `
+        <div class="node-head">
+          <span class="node-num">BLOQUE ${b.id}</span>
+          <span class="node-status">${b.opened}/${b.total} ${b.opened === b.total ? '🔓' : (b.opened > 0 ? '⚡' : '🔒')}</span>
+        </div>
+        <div class="node-title">${b.emoji} ${b.title}</div>
+        <div class="node-meta">
+          <span>Entrar al bloque ➔</span>
+          ${b.localOnly ? '<span class="local-tag">Aula local</span>' : '<span>Online</span>'}
+        </div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${b.pct}%"></div></div>
+      `;
+      nodesEl.appendChild(a);
+    });
+  </script>
+</body>
+</html>

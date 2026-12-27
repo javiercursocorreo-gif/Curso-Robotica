@@ -51,11 +51,20 @@ node_modules/
 scratch/
 scratch_chrome_profile/
 
-# 6.1 Ignorar archivos sueltos en la raíz (para que solo suban desde los BLOQUE-X)
+# 6.1 Ignorar archivos sueltos en la raíz (para que solo suban desde los BLOQUE-X y la portada radial)
 /*.html
 /*.pdf
+!MAPA_CURSO_ROBOTICA.html
+!MAPA_BLOQUE_1.html
+!MAPA_BLOQUE_2.html
+!MAPA_BLOQUE_3.html
+!MAPA_BLOQUE_4.html
+!MAPA_BLOQUE_5.html
+!MAPA_BLOQUE_6.html
+!rob_locks.js
 !GUIA_MODIFICAR_ROBOTS_CON_ANTIGRAVITY.pdf
 /*.mp4
+BKP_CLAVES_PROFESOR_ROBOTICA.*
 
 # 7. Excepciones para recursos 3D y audio de Bloque 5.3 (Mixamo)
 !BLOQUE-5_Androides/5.3_Androide_MIXAMO/1.FICHEROS-AUXILIARES/
